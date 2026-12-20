@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>校務一站通 SchoolAdmin Hub</title>
+<meta name="description" content="學校行政一站式平台：通告、收費紀錄、校車、午膳、家長溝通範本、活動報名、報表。本機優先，學生資料只存裝置。">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f5e5c">
+<style>
+:root{--bg:#f4f7f5;--surface:#fff;--muted:#eef3f1;--text:#17302e;--sub:#55706c;--line:#d5e2de;--accent:#0f766e;--accent2:#f59e0b;--danger:#b42318;--ok:#067647;--radius:18px;--fs:17px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,-apple-system,"PingFang HK","Microsoft JhengHei","Noto Sans TC",sans-serif;background:var(--bg);color:var(--text);font-size:var(--fs);line-height:1.55}
+body.large{--fs:20px}body.xlarge{--fs:23px}
+body.contrast{--bg:#000;--surface:#111;--muted:#222;--text:#fff;--sub:#e8e8e8;--line:#fff;--accent:#00e5cc;--accent2:#ffd600}
+body.reduce-motion *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+a{color:var(--accent)}button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+header{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);padding:14px 20px}
+.hwrap{max-width:1180px;margin:auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.logo{width:52px;height:52px;border-radius:14px}
+h1{font-size:1.45rem;margin:0} .tagline{color:var(--sub);margin:2px 0 0;font-size:.92rem}
+.controls{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--accent);color:#fff;border:2px solid var(--accent);border-radius:999px;padding:10px 18px;cursor:pointer;font-weight:700;min-height:48px}
+body.contrast .btn{color:#000}
+.btn.secondary{background:var(--surface);color:var(--text);border-color:var(--line)}
+.btn.warn{background:var(--accent2);border-color:var(--accent2);color:#231a00}
+.btn.danger{background:var(--surface);color:var(--danger);border-color:var(--danger)}
+.btn.small{min-height:40px;padding:6px 14px;font-size:.92rem}
+select,input,textarea{background:var(--surface);color:var(--text);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;min-height:48px;width:100%}
+label{font-weight:700;display:block;margin:0 0 6px}
+nav{max-width:1180px;margin:18px auto 0;padding:0 20px;display:flex;gap:10px;flex-wrap:wrap}
+nav button{border:2px solid var(--line);background:var(--surface);color:var(--text);border-radius:999px;padding:12px 20px;cursor:pointer;font-weight:700;min-height:52px}
+nav button[aria-current="page"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+body.contrast nav button[aria-current="page"]{color:#000}
+main{max-width:1180px;margin:auto;padding:24px 20px 70px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin:0 0 22px;box-shadow:0 4px 18px rgba(15,60,55,.06)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.stat{font-size:2rem;font-weight:800;margin:6px 0}.sub{color:var(--sub)} .badge{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--muted);border:1px solid var(--line);font-size:.85rem;font-weight:700}
+.badge.ok{color:var(--ok)} .badge.bad{color:var(--danger)} .badge.warnb{color:#935705}
+table{width:100%;border-collapse:collapse;margin-top:14px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--sub)}
+.tablewrap{overflow-x:auto}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.spacer{flex:1}
+.noticebar{background:#fff7e6;border:1.5px solid var(--accent2);color:#4a3500;border-radius:14px;padding:16px 20px;margin:18px auto 0;max-width:1140px}
+body.contrast .noticebar{background:#222;color:#fff}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;background:var(--text);color:var(--bg);padding:14px 22px;border-radius:999px;z-index:60;box-shadow:0 8px 30px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+.lock{position:fixed;inset:0;background:var(--bg);z-index:80;display:flex;align-items:center;justify-content:center;padding:20px}
+.lock[hidden]{display:none!important}
+.lock .card{max-width:440px;width:100%}
+progress{width:100%;height:18px}
+details{margin-top:14px}summary{cursor:pointer;font-weight:800;padding:10px 0}
+footer{max-width:1180px;margin:auto;padding:0 20px 50px;color:var(--sub)}
+.skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;z-index:99;background:var(--surface);padding:10px}
+@media(max-width:640px){header{padding:12px}main{padding:18px 14px 60px}.card{padding:18px}nav{padding:0 14px}nav button{flex:1 1 42%}.controls{margin-left:0}}
+@media print{header,nav,.noprint,footer{display:none!important}body{background:#fff}.card{box-shadow:none;border:none}main{padding:0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">跳到主要內容</a>
+<div id="lock" class="lock" hidden role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+ <div class="card"><h2 id="lockTitle" data-i18n="locked">已上鎖</h2><p class="sub" data-i18n="lockedHint">請輸入 PIN 解鎖。PIN 只係裝置層面阻嚇，唔係加密；請同時保護裝置本身。</p>
+ <label for="pinInput">PIN</label><input id="pinInput" type="password" inputmode="numeric" autocomplete="off">
+ <p><button class="btn" id="unlockBtn" data-i18n="unlock">解鎖</button></p><p id="lockMsg" role="alert"></p></div>
+</div>
+<header><div class="hwrap">
+<img class="logo" src="icon.svg" alt="">
+<div><h1 id="appTitle">校務一站通 SchoolAdmin Hub</h1><p class="tagline" data-i18n="tagline">通告・收費紀錄・校車・午膳・家長溝通・活動報名——本機優先，學生資料只存呢部裝置</p></div>
+<div class="controls">
+<label class="sub" for="langSel" data-i18n="language">語言</label>
+<select id="langSel" style="width:auto"><option value="zh-Hant">繁體中文</option><option value="zh-Hans">简体中文</option><option value="en">English</option></select>
+<button class="btn secondary" id="modeBtn"></button>
+<button class="btn secondary" id="readBtn" data-i18n="readAloud">朗讀本頁</button>
+<button class="btn secondary" id="lockBtn" data-i18n="lockNow">上鎖</button>
+</div></div></header>
+<div id="updateBar" class="noticebar" hidden role="status"></div>
+<div id="privacyBar" class="noticebar" role="note"></div>
+<nav id="tabs" aria-label="Modules"></nav>
+<main id="main" tabindex="-1"><div id="view"></div></main>
+<footer><p id="footNote"></p></footer>
+<div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+
+<script id="core-logic">
+"use strict";
+const Core={
+ feeTotals(rows){let due=0,paid=0,overdue=0;const today=new Date().toISOString().slice(0,10);
+  for(const r of rows){due+=+r.amount||0;paid+=+r.paid||0;if((+r.paid||0)<(+r.amount||0)&&r.dueDate&&r.dueDate<today)overdue++;}
+  return{due,paid,outstanding:Math.max(0,due-paid),overdue,count:rows.length};},
+ lunchStats(rows,date){const day=rows.filter(r=>!date||r.date===date);const byOption={},byClass={};let allergy=0,total=0;
+  for(const r of day){const q=+r.qty||0;total+=q;byOption[r.option]=(byOption[r.option]||0)+q;byClass[r.className]=(byClass[r.className]||0)+q;if(r.allergyNote)allergy+=q;}
+  return{total,byOption,byClass,allergy,rows:day.length};},
+ activityStatus(a){const cap=+a.capacity||0,enrolled=(a.enrolled||[]).length,wait=(a.waitlist||[]).length;
+  return{capacity:cap,enrolled,waitlist:wait,seatsLeft:Math.max(0,cap-enrolled),full:cap>0&&enrolled>=cap};},
+ busOccupancy(route,students){const riders=students.filter(s=>s.busRoute===route.code).length;const cap=+route.capacity||0;
+  return{riders,capacity:cap,seatsLeft:Math.max(0,cap-riders),over:cap>0&&riders>cap};},
+ csvEscape(v){const s=String(v??"");return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;},
+ toCSV(headers,rows){return "\ufeff"+[headers,...rows].map(r=>r.map(Core.csvEscape).join(",")).join("\r\n");},
+ stripSecrets(obj){const c=JSON.parse(JSON.stringify(obj||{}));delete c.agents;delete c.pinHash;delete c.pin;
+  if(c.settings){delete c.settings.agents;delete c.settings.pinHash;}
+  const scrub=o=>{if(o&&typeof o==="object"){for(const k of Object.keys(o)){if(/api[_-]?key|secret|token|password/i.test(k))delete o[k];else scrub(o[k]);}}};
+  scrub(c);return c;},
+ versionCompare(a,b){const pa=String(a).split(".").map(Number),pb=String(b).split(".").map(Number);
+  for(let i=0;i<3;i++){if((pa[i]||0)!==(pb[i]||0))return (pa[i]||0)>(pb[i]||0)?1:-1;}return 0;},
+ canEdit(role,module){const map={admin:["*"],teacher:["notices","templates","activities","lunch"],office:["fees","bus","lunch","students","notices","activities"],viewer:[]};
+  const list=map[role]||[];return list.includes("*")||list.includes(module);}
+};
+if(typeof module!=="undefined"&&module.exports)module.exports=Core;
+</script>
+<script>
+"use strict";
+const APP_VERSION="1.0.0";
+const I18N={
+"zh-Hant":{skip:"跳到主要內容",tagline:"通告・收費紀錄・校車・午膳・家長溝通・活動報名——本機優先，學生資料只存呢部裝置",language:"語言",readAloud:"朗讀本頁",lockNow:"上鎖",locked:"已上鎖",lockedHint:"請輸入 PIN 解鎖。PIN 只係裝置層面阻嚇，唔係加密；請同時保護裝置本身。",unlock:"解鎖",wrongPin:"PIN 唔正確，請再試。",general:"一般模式",advanced:"進階模式",switchAdvanced:"切換進階模式",switchGeneral:"切換一般模式",
+dashboard:"總覽",notices:"通告",fees:"收費紀錄",bus:"校車",lunch:"午膳",templates:"家長範本",activities:"活動報名",students:"學生名冊",reports:"報表",settings:"設定",
+privacy:"私隱承諾：學生資料只存呢部裝置（localStorage），零上傳、零追蹤、永不賣廣告。收費只作紀錄，唔處理任何付款。家長訊息只複製，唔自動發送。",
+welcome:"今日校務總覽",welcomeHint:"一般模式：大字大掣，一眼睇晒待辦。撳下面卡片去處理。",pendingNotices:"未簽回通告",outstanding:"未收金額 (HK$)",overdueFees:"逾期收費",todayLunch:"今日午膳份數",busRiders:"校車學生",openActivities:"報名中活動",
+add:"新增",save:"儲存",delete:"刪除",edit:"編輯",cancel:"取消",search:"搜尋…",copy:"複製",copied:"已複製，可以貼去 WhatsApp／電郵（唔會自動發送）",exportCSV:"匯出 CSV",print:"列印",noData:"暫時未有資料。",confirmDelete:"確定刪除呢一項？",saved:"已儲存",deleted:"已刪除",readonly:"你而家係唯讀角色，唔可以修改。請去設定切換角色。",
+title:"標題",category:"類別",target:"對象班別",date:"日期",dueDate:"截止日期",content:"內容",status:"狀態",signed:"已簽回",total:"總數",note:"備註",
+student:"學生",className:"班別",item:"項目",amount:"應收 (HK$)",paid:"已收 (HK$)",method:"紀錄方式",feeNote:"只紀錄，唔處理付款：唔接支付網關，唔儲存卡資料。現金／支票／轉帳只係紀錄標籤。",
+routeCode:"路線編號",routeName:"路線名稱",stops:"車站（逐行一個）",capacity:"座位",driverNote:"司機／保母備註",riders:"乘車學生",seatsLeft:"剩餘座位",overCapacity:"超載警告",
+option:"餐款",qty:"份數",allergyNote:"敏感／特別餐備註",lunchStats:"訂餐統計",byOption:"按餐款",byClass:"按班別",
+templateHint:"範本只供複製，唔自動發送；貼上前請自行核對收件人同內容。",placeholders:"可用 {學生} {班別} {日期} {項目}，複製前先填下面欄位（可留空）。",
+activityName:"活動名稱",venue:"地點",enrolled:"已報名",waitlist:"候補",enrollName:"報名學生姓名",enroll:"報名",fullWaitlist:"已滿，將加入候補",
+name:"姓名",guardianNote:"家長聯絡備註（只存裝置）",busRoute:"校車路線",specialNote:"特別需要備註（只存裝置，唔好寫醫療細節）",
+reportsHint:"報表可匯出 CSV 或列印（列印時可用瀏覽器存 PDF）。匯出檔含學生資料，請妥善保管。",summary:"綜合摘要",
+role:"目前角色",admin:"管理員",teacher:"教師",office:"校務處",viewer:"唯讀檢視",pinSet:"設定／更改 PIN（4–8 位數字）",pinClear:"清除 PIN",pinSaved:"PIN 已設定",accessibility:"無障礙",fontSize:"字體大小",normal:"標準",large:"大",xlarge:"特大",highContrast:"高對比",reduceMotion:"減少動畫",
+aiTitle:"AI 助手（可選，最多 5 個自帶 Agent）",aiHint:"本地免費優先：Ollama／LM Studio／Jan／GPT4All／llama.cpp 完全本機唔上傳；雲端免費額度唔綁卡優先，付費只列可選並明示收費。Key 只存裝置、匯出剔除、費用自付。無 Key 本機分析照常可用。學生個人資料永不傳送俾 AI，只可傳匿名彙總並要你先預覽確認。",
+agentName:"名稱",provider:"供應商",endpoint:"Endpoint 網址",apiKey:"API Key（只存裝置）",model:"模型",addAgent:"加入 Agent",localAnalysis:"本機分析（無需 Key）",previewSend:"預覽匿名彙總",sendAI:"確認後傳送俾所選 Agent",aiResult:"AI／本機分析結果",
+backup:"備份與還原",exportBackup:"匯出備份 JSON（剔除 Key／PIN）",importBackup:"匯入備份 JSON",clearDemo:"清除示範資料",resetAll:"清除全部本機資料",confirmReset:"確定清除全部本機資料？此操作唔可以還原。",
+about:"關於與名稱建議",version:"版本",updateAvailable:"有新版本可用，請更新後重新整理。",dismiss:"知道喇",demoNote:"內置示範資料全部虛構，可一鍵清除。",
+feeStatusPaid:"已收齊",feeStatusPart:"部分已收",feeStatusUnpaid:"未收",noticeOpen:"進行中",noticeClosed:"已截止",actOpen:"報名中",actClosed:"已截止",
+fillRequired:"請填寫必填欄位。",imported:"匯入完成",importFail:"匯入失敗：檔案格式唔正確。",agentLimit:"最多 5 個 Agent。",noAgent:"未設定 Agent，本機分析照常可用。"},
+"zh-Hans":{skip:"跳到主要内容",tagline:"通告・收费记录・校车・午膳・家长沟通・活动报名——本机优先，学生资料只存这部装置",language:"语言",readAloud:"朗读本页",lockNow:"上锁",locked:"已上锁",lockedHint:"请输入 PIN 解锁。PIN 只是装置层面阻吓，不是加密；请同时保护装置本身。",unlock:"解锁",wrongPin:"PIN 不正确，请再试。",general:"一般模式",advanced:"进阶模式",switchAdvanced:"切换进阶模式",switchGeneral:"切换一般模式",
+dashboard:"总览",notices:"通告",fees:"收费记录",bus:"校车",lunch:"午膳",templates:"家长范本",activities:"活动报名",students:"学生名册",reports:"报表",settings:"设定",
+privacy:"私隐承诺：学生资料只存这部装置（localStorage），零上传、零追踪、永不卖广告。收费只作记录，不处理任何付款。家长讯息只复制，不自动发送。",
+welcome:"今日校务总览",welcomeHint:"一般模式：大字大按钮，一眼看清待办。点下面卡片去处理。",pendingNotices:"未签回通告",outstanding:"未收金额 (HK$)",overdueFees:"逾期收费",todayLunch:"今日午膳份数",busRiders:"校车学生",openActivities:"报名中活动",
+add:"新增",save:"储存",delete:"删除",edit:"编辑",cancel:"取消",search:"搜寻…",copy:"复制",copied:"已复制，可以贴去 WhatsApp／电邮（不会自动发送）",exportCSV:"汇出 CSV",print:"列印",noData:"暂时未有资料。",confirmDelete:"确定删除这一项？",saved:"已储存",deleted:"已删除",readonly:"你现在是唯读角色，不可以修改。请去设定切换角色。",
+title:"标题",category:"类别",target:"对象班别",date:"日期",dueDate:"截止日期",content:"内容",status:"状态",signed:"已签回",total:"总数",note:"备注",
+student:"学生",className:"班别",item:"项目",amount:"应收 (HK$)",paid:"已收 (HK$)",method:"记录方式",feeNote:"只记录，不处理付款：不接支付网关，不储存卡资料。现金／支票／转账只是记录标签。",
+routeCode:"路线编号",routeName:"路线名称",stops:"车站（逐行一个）",capacity:"座位",driverNote:"司机／保母备注",riders:"乘车学生",seatsLeft:"剩余座位",overCapacity:"超载警告",
+option:"餐款",qty:"份数",allergyNote:"敏感／特别餐备注",lunchStats:"订餐统计",byOption:"按餐款",byClass:"按班别",
+templateHint:"范本只供复制，不自动发送；贴上前请自行核对收件人和内容。",placeholders:"可用 {学生} {班别} {日期} {项目}，复制前先填下面栏位（可留空）。",
+activityName:"活动名称",venue:"地点",enrolled:"已报名",waitlist:"候补",enrollName:"报名学生姓名",enroll:"报名",fullWaitlist:"已满，将加入候补",
+name:"姓名",guardianNote:"家长联络备注（只存装置）",busRoute:"校车路线",specialNote:"特别需要备注（只存装置，不要写医疗细节）",
+reportsHint:"报表可汇出 CSV 或列印（列印时可用浏览器存 PDF）。汇出档含学生资料，请妥善保管。",summary:"综合摘要",
+role:"目前角色",admin:"管理员",teacher:"教师",office:"校务处",viewer:"唯读检视",pinSet:"设定／更改 PIN（4–8 位数字）",pinClear:"清除 PIN",pinSaved:"PIN 已设定",accessibility:"无障碍",fontSize:"字体大小",normal:"标准",large:"大",xlarge:"特大",highContrast:"高对比",reduceMotion:"减少动画",
+aiTitle:"AI 助手（可选，最多 5 个自带 Agent）",aiHint:"本地免费优先：Ollama／LM Studio／Jan／GPT4All／llama.cpp 完全本机不上传；云端免费额度不绑卡优先，付费只列可选并明示收费。Key 只存装置、汇出剔除、费用自付。无 Key 本机分析照常可用。学生个人资料永不传送给 AI，只可传匿名汇总并要你先预览确认。",
+agentName:"名称",provider:"供应商",endpoint:"Endpoint 网址",apiKey:"API Key（只存装置）",model:"模型",addAgent:"加入 Agent",localAnalysis:"本机分析（无需 Key）",previewSend:"预览匿名汇总",sendAI:"确认后传送给所选 Agent",aiResult:"AI／本机分析结果",
+backup:"备份与还原",exportBackup:"汇出备份 JSON（剔除 Key／PIN）",importBackup:"汇入备份 JSON",clearDemo:"清除示范资料",resetAll:"清除全部本机资料",confirmReset:"确定清除全部本机资料？此操作不可以还原。",
+about:"关于与名称建议",version:"版本",updateAvailable:"有新版本可用，请更新后重新整理。",dismiss:"知道了",demoNote:"内置示范资料全部虚构，可一键清除。",
+feeStatusPaid:"已收齐",feeStatusPart:"部分已收",feeStatusUnpaid:"未收",noticeOpen:"进行中",noticeClosed:"已截止",actOpen:"报名中",actClosed:"已截止",
+fillRequired:"请填写必填栏位。",imported:"汇入完成",importFail:"汇入失败：档案格式不正确。",agentLimit:"最多 5 个 Agent。",noAgent:"未设定 Agent，本机分析照常可用。"},
+"en":{skip:"Skip to main content",tagline:"Notices · Fee records · School bus · Lunch · Parent templates · Activities — local-first, student data stays on this device",language:"Language",readAloud:"Read page aloud",lockNow:"Lock",locked:"Locked",lockedHint:"Enter PIN to unlock. The PIN is a device-level deterrent, not encryption; protect the device itself too.",unlock:"Unlock",wrongPin:"Incorrect PIN, please try again.",general:"General mode",advanced:"Advanced mode",switchAdvanced:"Switch to advanced",switchGeneral:"Switch to general",
+dashboard:"Dashboard",notices:"Notices",fees:"Fee records",bus:"School bus",lunch:"Lunch",templates:"Parent templates",activities:"Activities",students:"Students",reports:"Reports",settings:"Settings",
+privacy:"Privacy promise: student data stays on this device (localStorage) — zero upload, zero tracking, never any ads. Fees are records only; no payments are processed. Parent messages are copy-only, never auto-sent.",
+welcome:"Today at a glance",welcomeHint:"General mode: big text, big buttons, all to-dos in one view. Tap a card to act.",pendingNotices:"Notices awaiting reply",outstanding:"Outstanding (HK$)",overdueFees:"Overdue fees",todayLunch:"Lunch portions today",busRiders:"Bus students",openActivities:"Open activities",
+add:"Add",save:"Save",delete:"Delete",edit:"Edit",cancel:"Cancel",search:"Search…",copy:"Copy",copied:"Copied — paste into WhatsApp/email (nothing is auto-sent)",exportCSV:"Export CSV",print:"Print",noData:"No data yet.",confirmDelete:"Delete this item?",saved:"Saved",deleted:"Deleted",readonly:"You are in a read-only role. Switch role in Settings to edit.",
+title:"Title",category:"Category",target:"Target classes",date:"Date",dueDate:"Due date",content:"Content",status:"Status",signed:"Replies signed",total:"Total",note:"Note",
+student:"Student",className:"Class",item:"Item",amount:"Amount due (HK$)",paid:"Amount recorded paid (HK$)",method:"Record method",feeNote:"Records only — no payment processing, no payment gateway, no card data stored. Cash/cheque/transfer are just record labels.",
+routeCode:"Route code",routeName:"Route name",stops:"Stops (one per line)",capacity:"Seats",driverNote:"Driver / escort note",riders:"Riding students",seatsLeft:"Seats left",overCapacity:"Over capacity",
+option:"Meal option",qty:"Portions",allergyNote:"Allergy / special meal note",lunchStats:"Order statistics",byOption:"By option",byClass:"By class",
+templateHint:"Templates are copy-only and never auto-sent; check recipient and content before pasting.",placeholders:"Use {student} {class} {date} {item}; fill fields below before copying (optional).",
+activityName:"Activity name",venue:"Venue",enrolled:"Enrolled",waitlist:"Waitlist",enrollName:"Student name to enrol",enroll:"Enrol",fullWaitlist:"Full — will join waitlist",
+name:"Name",guardianNote:"Guardian contact note (device only)",busRoute:"Bus route",specialNote:"Special-needs note (device only; no medical details)",
+reportsHint:"Export CSV or print (save as PDF from the print dialog). Exports contain student data — handle with care.",summary:"Combined summary",
+role:"Current role",admin:"Administrator",teacher:"Teacher",office:"School office",viewer:"Read-only viewer",pinSet:"Set / change PIN (4–8 digits)",pinClear:"Clear PIN",pinSaved:"PIN set",accessibility:"Accessibility",fontSize:"Font size",normal:"Standard",large:"Large",xlarge:"Extra large",highContrast:"High contrast",reduceMotion:"Reduce motion",
+aiTitle:"AI assistant (optional, up to 5 bring-your-own agents)",aiHint:"Local & free first: Ollama / LM Studio / Jan / GPT4All / llama.cpp run fully on-device with no upload; cloud free tiers without card next; paid options are labelled. Keys stay on device, are stripped from exports, and costs are yours. Local analysis works with no key. Student personal data is never sent to AI — only anonymised aggregates after your preview and confirmation.",
+agentName:"Name",provider:"Provider",endpoint:"Endpoint URL",apiKey:"API Key (device only)",model:"Model",addAgent:"Add agent",localAnalysis:"Local analysis (no key needed)",previewSend:"Preview anonymised aggregate",sendAI:"Confirm & send to selected agent",aiResult:"AI / local analysis result",
+backup:"Backup & restore",exportBackup:"Export backup JSON (keys/PIN stripped)",importBackup:"Import backup JSON",clearDemo:"Clear demo data",resetAll:"Erase all local data",confirmReset:"Erase all local data? This cannot be undone.",
+about:"About & name suggestions",version:"Version",updateAvailable:"A new version is available. Please update and refresh.",dismiss:"Got it",demoNote:"Built-in demo data is entirely fictional and can be cleared in one tap.",
+feeStatusPaid:"Fully recorded",feeStatusPart:"Partly recorded",feeStatusUnpaid:"Unpaid",noticeOpen:"Open",noticeClosed:"Closed",actOpen:"Open for enrolment",actClosed:"Closed",
+fillRequired:"Please fill in required fields.",imported:"Import complete",importFail:"Import failed: invalid file format.",agentLimit:"Maximum 5 agents.",noAgent:"No agent configured; local analysis still works."}
+};
+const PROVIDERS=[
+ {id:"ollama",label:"Ollama（本地・免費・唔上傳）",endpoint:"http://localhost:11434/v1/chat/completions",local:true},
+ {id:"lmstudio",label:"LM Studio（本地・免費・唔上傳）",endpoint:"http://localhost:1234/v1/chat/completions",local:true},
+ {id:"jan",label:"Jan（本地・免費・唔上傳）",endpoint:"http://localhost:1337/v1/chat/completions",local:true},
+ {id:"gpt4all",label:"GPT4All（本地・免費・唔上傳）",endpoint:"http://localhost:4891/v1/chat/completions",local:true},
+ {id:"llamacpp",label:"llama.cpp（本地・免費・唔上傳）",endpoint:"http://localhost:8080/v1/chat/completions",local:true},
+ {id:"groq",label:"Groq（雲端免費額度・唔綁卡優先）",endpoint:"https://api.groq.com/openai/v1/chat/completions"},
+ {id:"openrouter",label:"OpenRouter（雲端免費模型可選）",endpoint:"https://openrouter.ai/api/v1/chat/completions"},
+ {id:"cloudflare",label:"Cloudflare Workers AI（雲端免費額度）",endpoint:""},
+ {id:"paid",label:"其他雲端（付費・費用自付）",endpoint:"https://api.openai.com/v1/chat/completions",paid:true}
+];
+const TEMPLATES=[
+ {id:"t1",title:"通告提醒",body:"各位家長：學校已發出通告「{項目}」，請於 {日期} 前簽回。如有查詢，請聯絡校務處。謝謝合作。"},
+ {id:"t2",title:"收費紀錄提醒",body:"各位家長：{學生}（{班別}）「{項目}」收費紀錄仍未齊，請於 {日期} 前按通告指示處理。學校只作紀錄核對，如已繳交請忽略。"},
+ {id:"t3",title:"校車安排通知",body:"各位家長：{學生}（{班別}）校車安排有更新，由 {日期} 起生效，請留意上落車時間及車站。如有疑問請聯絡校務處。"},
+ {id:"t4",title:"午膳訂餐提醒",body:"各位家長：{日期} 午膳訂餐即將截止，如需訂餐或更改餐款（包括敏感餐），請盡快通知學校。"},
+ {id:"t5",title:"活動報名確認",body:"各位家長：{學生}（{班別}）已報名參加「{項目}」，活動日期 {日期}。請留意集合時間及所需物品。"},
+ {id:"t6",title:"惡劣天氣安排",body:"各位家長：因天氣情況，學校於 {日期} 作特別安排，詳情請參閱最新通告。請留意教育局公布及學校訊息。"}
+];
+function seed(){const today=new Date().toISOString().slice(0,10);
+ return{students:[
+  {id:"s1",name:"示範學生甲",className:"3A",busRoute:"R1",guardianNote:"",specialNote:""},
+  {id:"s2",name:"示範學生乙",className:"3A",busRoute:"R1",guardianNote:"",specialNote:""},
+  {id:"s3",name:"示範學生丙",className:"5B",busRoute:"R2",guardianNote:"",specialNote:""}],
+ notices:[{id:"n1",title:"示範：秋季旅行通告",category:"活動",target:"全校",date:today,dueDate:today,content:"請家長簽回同意書。",signed:18,total:30,status:"open"}],
+ fees:[{id:"f1",student:"示範學生甲",className:"3A",item:"示範：簿冊費",amount:120,paid:120,method:"現金（紀錄）",dueDate:today},
+       {id:"f2",student:"示範學生乙",className:"3A",item:"示範：活動車費",amount:80,paid:0,method:"未紀錄",dueDate:"2020-01-01"}],
+ bus:[{id:"b1",code:"R1",name:"示範路線一",stops:"屋苑正門\n商場側門\n學校正門",capacity:28,driverNote:""},
+      {id:"b2",code:"R2",name:"示範路線二",stops:"港鐵站出口\n學校正門",capacity:16,driverNote:""}],
+ lunch:[{id:"l1",date:today,className:"3A",option:"A餐",qty:20,allergyNote:""},
+        {id:"l2",date:today,className:"3A",option:"素食餐",qty:3,allergyNote:"花生敏感 1 份（示範）"},
+        {id:"l3",date:today,className:"5B",option:"B餐",qty:22,allergyNote:""}],
+ activities:[{id:"a1",name:"示範：合唱團",date:today,venue:"音樂室",capacity:30,enrolled:["示範學生甲"],waitlist:[],status:"open"}],
+ templates:JSON.parse(JSON.stringify(TEMPLATES))};}
+const LS_DATA="schoolAdminHub.data.v1",LS_SET="schoolAdminHub.settings.v1",LS_AGENTS="schoolAdminHub.agents.v1";
+let data;try{data=JSON.parse(localStorage.getItem(LS_DATA))||seed();}catch(e){data=seed();}
+let settings;try{settings=JSON.parse(localStorage.getItem(LS_SET))||{};}catch(e){settings={};}
+settings=Object.assign({lang:"zh-Hant",mode:"general",role:"admin",font:"normal",contrast:false,reduceMotion:false,pinHash:"",dismissedUpdate:""},settings);
+let agents;try{agents=JSON.parse(localStorage.getItem(LS_AGENTS))||[];}catch(e){agents=[];}
+let tab="dashboard",query="",editing=null;
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const t=k=>(I18N[settings.lang]&&I18N[settings.lang][k])||I18N["zh-Hant"][k]||k;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function save(){localStorage.setItem(LS_DATA,JSON.stringify(data));}
+function saveSettings(){localStorage.setItem(LS_SET,JSON.stringify(settings));}
+function saveAgents(){localStorage.setItem(LS_AGENTS,JSON.stringify(agents.slice(0,5)));}
+function toast(msg){const el=$("#toast");el.textContent=msg;el.hidden=false;setTimeout(()=>el.hidden=true,3400);}
+function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type:type||"text/plain;charset=utf-8"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+async function sha256(s){if(crypto&&crypto.subtle){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("schoolAdminHub:"+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return "fallback"+h;}
+</script>
+<script>
+"use strict";
+const TABS=["dashboard","notices","fees","bus","lunch","templates","activities","students","reports","settings"];
+function applySettings(){document.documentElement.lang=settings.lang;$("#langSel").value=settings.lang;
+ document.body.classList.toggle("large",settings.font==="large");document.body.classList.toggle("xlarge",settings.font==="xlarge");
+ document.body.classList.toggle("contrast",!!settings.contrast);document.body.classList.toggle("reduce-motion",!!settings.reduceMotion);
+ $("#modeBtn").textContent=settings.mode==="general"?t("switchAdvanced"):t("switchGeneral");
+ document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
+ $("#privacyBar").textContent="🔒 "+t("privacy");
+ $("#footNote").textContent="校務一站通 SchoolAdmin Hub v"+APP_VERSION+" · "+t("demoNote")+" · "+t("privacy");
+ $("#tabs").innerHTML=TABS.filter(x=>settings.mode==="advanced"||!["students"].includes(x)).map(x=>`<button data-tab="${x}" aria-current="${tab===x?"page":"false"}">${esc(t(x))}</button>`).join("");
+ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;query="";editing=null;render();});}
+function can(mod){return Core.canEdit(settings.role,mod);}
+function toolbar(mod){return `<div class="row noprint"><input style="max-width:340px" placeholder="${esc(t("search"))}" value="${esc(query)}" oninput="query=this.value;renderListOnly()" aria-label="${esc(t("search"))}">
+ <span class="spacer"></span>${can(mod)?`<button class="btn" onclick="startAdd('${mod}')">${esc(t("add"))}</button>`:`<span class="badge warnb">${esc(t("readonly"))}</span>`}
+ <button class="btn secondary" onclick="exportModuleCSV('${mod}')">${esc(t("exportCSV"))}</button><button class="btn secondary" onclick="window.print()">${esc(t("print"))}</button></div>`;}
+function filtered(rows){if(!query)return rows;const q=query.toLowerCase();return rows.filter(r=>JSON.stringify(r).toLowerCase().includes(q));}
+function actions(mod,id){if(!can(mod))return"";return `<button class="btn secondary small" onclick="startEdit('${mod}','${id}')">${esc(t("edit"))}</button> <button class="btn danger small" onclick="delItem('${mod}','${id}')">${esc(t("delete"))}</button>`;}
+const FIELDS={
+ notices:[["title","title","text",1],["category","category","text"],["target","target","text"],["date","date","date"],["dueDate","dueDate","date"],["signed","signed","number"],["total","total","number"],["status","status","select:open,closed"],["content","content","textarea"]],
+ fees:[["student","student","text",1],["className","className","text"],["item","item","text",1],["amount","amount","number"],["paid","paid","number"],["method","method","text"],["dueDate","dueDate","date"]],
+ bus:[["code","routeCode","text",1],["name","routeName","text",1],["capacity","capacity","number"],["stops","stops","textarea"],["driverNote","driverNote","text"]],
+ lunch:[["date","date","date",1],["className","className","text",1],["option","option","text",1],["qty","qty","number"],["allergyNote","allergyNote","text"]],
+ templates:[["title","title","text",1],["body","content","textarea",1]],
+ activities:[["name","activityName","text",1],["date","date","date"],["venue","venue","text"],["capacity","capacity","number"],["status","status","select:open,closed"]],
+ students:[["name","name","text",1],["className","className","text"],["busRoute","busRoute","text"],["guardianNote","guardianNote","text"],["specialNote","specialNote","text"]]
+};
+function formHTML(mod){if(!editing||editing.mod!==mod)return"";const item=editing.item;
+ const fields=FIELDS[mod].map(([key,label,type,req])=>{const v=esc(item[key]??"");
+  if(type==="textarea")return `<div><label>${esc(t(label))}</label><textarea id="f_${key}" rows="4">${v}</textarea></div>`;
+  if(type.startsWith("select:"))return `<div><label>${esc(t(label))}</label><select id="f_${key}">${type.slice(7).split(",").map(o=>`<option value="${o}" ${item[key]===o?"selected":""}>${esc(o==="open"?t(mod==="activities"?"actOpen":"noticeOpen"):t(mod==="activities"?"actClosed":"noticeClosed"))}</option>`).join("")}</select></div>`;
+  return `<div><label>${esc(t(label))}${req?" *":""}</label><input id="f_${key}" type="${type}" value="${v}"></div>`;}).join("");
+ return `<div class="card noprint"><h3>${esc(editing.isNew?t("add"):t("edit"))} · ${esc(t(mod))}</h3><div class="formgrid">${fields}</div>
+ <p class="row"><button class="btn" onclick="saveItem('${mod}')">${esc(t("save"))}</button><button class="btn secondary" onclick="editing=null;render()">${esc(t("cancel"))}</button></p></div>`;}
+window.startAdd=mod=>{editing={mod,isNew:true,item:{id:uid(),date:new Date().toISOString().slice(0,10),status:"open",enrolled:[],waitlist:[]}};render();};
+window.startEdit=(mod,id)=>{const item=data[mod].find(x=>x.id===id);if(item){editing={mod,isNew:false,item:JSON.parse(JSON.stringify(item))};render();}};
+window.saveItem=mod=>{const item=editing.item;for(const[key,,type,req]of FIELDS[mod]){let v=$("#f_"+key).value.trim();if(req&&!v){toast(t("fillRequired"));return;}item[key]=type==="number"?(+v||0):v;}
+ if(editing.isNew)data[mod].push(item);else{const i=data[mod].findIndex(x=>x.id===item.id);data[mod][i]=item;}
+ editing=null;save();toast(t("saved"));render();};
+window.delItem=(mod,id)=>{if(!confirm(t("confirmDelete")))return;data[mod]=data[mod].filter(x=>x.id!==id);save();toast(t("deleted"));render();};
+window.renderListOnly=()=>{const pos=document.activeElement;render();const s=document.querySelector('input[placeholder]');if(s){s.focus();s.setSelectionRange(s.value.length,s.value.length);}};
+
+function viewDashboard(){const ft=Core.feeTotals(data.fees);const today=new Date().toISOString().slice(0,10);
+ const ls=Core.lunchStats(data.lunch,today);const pending=data.notices.filter(n=>n.status==="open"&&(+n.signed||0)<(+n.total||0)).length;
+ const riders=data.students.filter(s=>s.busRoute).length;const openAct=data.activities.filter(a=>a.status==="open").length;
+ const cards=[[t("pendingNotices"),pending,"notices"],[t("outstanding"),"HK$ "+ft.outstanding.toLocaleString(),"fees"],[t("overdueFees"),ft.overdue,"fees"],[t("todayLunch"),ls.total,"lunch"],[t("busRiders"),riders,"bus"],[t("openActivities"),openAct,"activities"]];
+ return `<section class="card"><h2>${esc(t("welcome"))}</h2><p class="sub">${esc(t("welcomeHint"))}</p>
+ <p><span class="badge">${esc(t("role"))}: ${esc(t(settings.role))}</span> <span class="badge">${esc(settings.mode==="general"?t("general"):t("advanced"))}</span> <span class="badge ok">v${APP_VERSION}</span></p></section>
+ <div class="grid">${cards.map(([label,val,go])=>`<button class="card" style="text-align:left;cursor:pointer" onclick="tab='${go}';render()"><div class="sub">${esc(label)}</div><div class="stat">${esc(val)}</div></button>`).join("")}</div>
+ ${settings.mode==="advanced"?`<section class="card"><h3>${esc(t("summary"))}</h3><p>${esc(t("students"))}: ${data.students.length} · ${esc(t("notices"))}: ${data.notices.length} · ${esc(t("fees"))}: ${data.fees.length} · ${esc(t("bus"))}: ${data.bus.length} · ${esc(t("lunch"))}: ${data.lunch.length} · ${esc(t("activities"))}: ${data.activities.length}</p></section>`:""}`;}
+function table(headers,rows){if(!rows.length)return `<p class="sub">${esc(t("noData"))}</p>`;
+ return `<div class="tablewrap"><table><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;}
+function viewNotices(){const rows=filtered(data.notices).map(n=>{const pct=n.total?Math.round(100*(+n.signed||0)/n.total):0;
+ return `<tr><td><strong>${esc(n.title)}</strong><br><span class="sub">${esc(n.content||"")}</span></td><td>${esc(n.category||"")}<br>${esc(n.target||"")}</td><td>${esc(n.date||"")} → ${esc(n.dueDate||"")}</td>
+ <td>${esc(n.signed||0)}/${esc(n.total||0)} (${pct}%)<progress value="${pct}" max="100" aria-label="${pct}%"></progress></td>
+ <td><span class="badge ${n.status==="open"?"ok":""}">${esc(n.status==="open"?t("noticeOpen"):t("noticeClosed"))}</span></td><td>${actions("notices",n.id)}</td></tr>`;});
+ return `<section class="card"><h2>${esc(t("notices"))}</h2>${toolbar("notices")}${table([t("title"),t("category")+" / "+t("target"),t("date"),t("signed"),t("status"),""],rows)}</section>${formHTML("notices")}`;}
+function feeBadge(r){if((+r.paid||0)>=(+r.amount||0)&&(+r.amount||0)>0)return `<span class="badge ok">${esc(t("feeStatusPaid"))}</span>`;
+ if((+r.paid||0)>0)return `<span class="badge warnb">${esc(t("feeStatusPart"))}</span>`;return `<span class="badge bad">${esc(t("feeStatusUnpaid"))}</span>`;}
+function viewFees(){const ft=Core.feeTotals(data.fees);
+ const rows=filtered(data.fees).map(r=>`<tr><td>${esc(r.student)}<br><span class="sub">${esc(r.className||"")}</span></td><td>${esc(r.item)}</td><td>HK$ ${(+r.amount||0).toLocaleString()}</td><td>HK$ ${(+r.paid||0).toLocaleString()}</td><td>${esc(r.method||"")}<br><span class="sub">${esc(r.dueDate||"")}</span></td><td>${feeBadge(r)}</td><td>${actions("fees",r.id)}</td></tr>`);
+ return `<section class="card"><h2>${esc(t("fees"))}</h2><p class="sub">⚠️ ${esc(t("feeNote"))}</p>
+ <div class="grid"><div><div class="sub">${esc(t("amount"))}</div><div class="stat">HK$ ${ft.due.toLocaleString()}</div></div><div><div class="sub">${esc(t("paid"))}</div><div class="stat">HK$ ${ft.paid.toLocaleString()}</div></div><div><div class="sub">${esc(t("outstanding"))}</div><div class="stat">HK$ ${ft.outstanding.toLocaleString()}</div></div></div>
+ ${toolbar("fees")}${table([t("student"),t("item"),t("amount"),t("paid"),t("method"),t("status"),""],rows)}</section>${formHTML("fees")}`;}
+function viewBus(){const rows=filtered(data.bus).map(r=>{const o=Core.busOccupancy(r,data.students);
+ const names=data.students.filter(s=>s.busRoute===r.code).map(s=>esc(s.name)+" ("+esc(s.className)+")").join("、")||"—";
+ return `<tr><td><strong>${esc(r.code)} ${esc(r.name)}</strong><br><span class="sub">${esc((r.stops||"").split("\n").join(" → "))}</span>${r.driverNote?`<br><span class="sub">${esc(r.driverNote)}</span>`:""}</td>
+ <td>${o.riders}/${o.capacity}<br><span class="sub">${esc(t("seatsLeft"))}: ${o.seatsLeft}</span>${o.over?`<br><span class="badge bad">${esc(t("overCapacity"))}</span>`:""}</td><td>${names}</td><td>${actions("bus",r.id)}</td></tr>`;});
+ return `<section class="card"><h2>${esc(t("bus"))}</h2>${toolbar("bus")}${table([t("routeName"),t("riders")+" / "+t("capacity"),t("riders"),""],rows)}</section>${formHTML("bus")}`;}
+function viewLunch(){const today=new Date().toISOString().slice(0,10);const ls=Core.lunchStats(data.lunch,today);
+ const statList=obj=>Object.entries(obj).map(([k,v])=>`<li>${esc(k)}: <strong>${v}</strong></li>`).join("")||"<li>—</li>";
+ const rows=filtered(data.lunch).map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.className)}</td><td>${esc(r.option)}</td><td>${esc(r.qty)}</td><td>${esc(r.allergyNote||"")}</td><td>${actions("lunch",r.id)}</td></tr>`);
+ return `<section class="card"><h2>${esc(t("lunch"))} · ${esc(t("lunchStats"))} (${today})</h2>
+ <div class="grid"><div><div class="sub">${esc(t("todayLunch"))}</div><div class="stat">${ls.total}</div><p class="sub">${esc(t("allergyNote"))}: ${ls.allergy}</p></div>
+ <div><h3>${esc(t("byOption"))}</h3><ul>${statList(ls.byOption)}</ul></div><div><h3>${esc(t("byClass"))}</h3><ul>${statList(ls.byClass)}</ul></div></div>
+ ${toolbar("lunch")}${table([t("date"),t("className"),t("option"),t("qty"),t("allergyNote"),""],rows)}</section>${formHTML("lunch")}`;}
+function viewTemplates(){const cards=filtered(data.templates).map(x=>`<div class="card"><h3>${esc(x.title)}</h3><p id="tpl_${x.id}">${esc(x.body)}</p>
+ <p class="row"><button class="btn" onclick="copyTemplate('${x.id}')">${esc(t("copy"))}</button>${actions("templates",x.id)}</p></div>`).join("");
+ return `<section class="card"><h2>${esc(t("templates"))}</h2><p class="sub">${esc(t("templateHint"))}<br>${esc(t("placeholders"))}</p>
+ <div class="formgrid noprint"><div><label>${esc(t("student"))}</label><input id="ph_student"></div><div><label>${esc(t("className"))}</label><input id="ph_class"></div><div><label>${esc(t("date"))}</label><input id="ph_date" type="date"></div><div><label>${esc(t("item"))}</label><input id="ph_item"></div></div>
+ <p></p>${toolbar("templates")}</section>${cards||`<section class="card"><p class="sub">${esc(t("noData"))}</p></section>`}${formHTML("templates")}`;}
+window.copyTemplate=async id=>{const x=data.templates.find(v=>v.id===id);if(!x)return;
+ const vals={"{學生}":$("#ph_student")?.value||"{學生}","{student}":$("#ph_student")?.value||"{student}","{班別}":$("#ph_class")?.value||"{班別}","{class}":$("#ph_class")?.value||"{class}","{日期}":$("#ph_date")?.value||"{日期}","{date}":$("#ph_date")?.value||"{date}","{項目}":$("#ph_item")?.value||"{項目}","{item}":$("#ph_item")?.value||"{item}"};
+ let text=x.body;for(const[k,v]of Object.entries(vals))text=text.split(k).join(v);
+ try{await navigator.clipboard.writeText(text);}catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}
+ toast(t("copied"));};
+function viewActivities(){const cards=filtered(data.activities).map(a=>{const s=Core.activityStatus(a);
+ return `<div class="card"><h3>${esc(a.name)} <span class="badge ${a.status==="open"?"ok":""}">${esc(a.status==="open"?t("actOpen"):t("actClosed"))}</span></h3>
+ <p class="sub">${esc(a.date||"")} · ${esc(a.venue||"")}</p><p>${esc(t("enrolled"))}: <strong>${s.enrolled}/${s.capacity}</strong> · ${esc(t("seatsLeft"))}: ${s.seatsLeft} · ${esc(t("waitlist"))}: ${s.waitlist}</p>
+ <progress value="${s.enrolled}" max="${Math.max(1,s.capacity)}"></progress>
+ <p class="sub">${esc((a.enrolled||[]).join("、"))}${(a.waitlist||[]).length?"<br>"+esc(t("waitlist"))+": "+esc(a.waitlist.join("、")):""}</p>
+ ${can("activities")&&a.status==="open"?`<div class="row noprint"><input id="en_${a.id}" placeholder="${esc(t("enrollName"))}" style="max-width:280px"><button class="btn" onclick="enrol('${a.id}')">${esc(t("enroll"))}${s.full?" ("+esc(t("fullWaitlist"))+")":""}</button></div>`:""}
+ <p>${actions("activities",a.id)}</p></div>`;}).join("");
+ return `<section class="card"><h2>${esc(t("activities"))}</h2>${toolbar("activities")}</section>${cards}${formHTML("activities")}`;}
+window.enrol=id=>{const a=data.activities.find(x=>x.id===id);const name=$("#en_"+id).value.trim();if(!name){toast(t("fillRequired"));return;}
+ a.enrolled=a.enrolled||[];a.waitlist=a.waitlist||[];const s=Core.activityStatus(a);
+ if(s.full)a.waitlist.push(name);else a.enrolled.push(name);save();toast(t("saved"));render();};
+function viewStudents(){const rows=filtered(data.students).map(s=>`<tr><td><strong>${esc(s.name)}</strong></td><td>${esc(s.className||"")}</td><td>${esc(s.busRoute||"—")}</td><td>${esc(s.guardianNote||"")}</td><td>${esc(s.specialNote||"")}</td><td>${actions("students",s.id)}</td></tr>`);
+ return `<section class="card"><h2>${esc(t("students"))}</h2><p class="sub">🔒 ${esc(t("privacy"))}</p>${toolbar("students")}${table([t("name"),t("className"),t("busRoute"),t("guardianNote"),t("specialNote"),""],rows)}</section>${formHTML("students")}`;}
+</script>
+<script>
+"use strict";
+const CSV_SPEC={
+notices:()=>[["title","category","target","date","dueDate","signed","total","status"],data.notices.map(n=>[n.title,n.category,n.target,n.date,n.dueDate,n.signed,n.total,n.status])],
+fees:()=>[["student","class","item","amount_hkd","paid_recorded_hkd","method","dueDate"],data.fees.map(r=>[r.student,r.className,r.item,r.amount,r.paid,r.method,r.dueDate])],
+bus:()=>[["code","name","capacity","riders","stops"],data.bus.map(r=>[r.code,r.name,r.capacity,Core.busOccupancy(r,data.students).riders,(r.stops||"").split("\n").join(" > ")])],
+lunch:()=>[["date","class","option","qty","allergyNote"],data.lunch.map(r=>[r.date,r.className,r.option,r.qty,r.allergyNote])],
+templates:()=>[["title","body"],data.templates.map(x=>[x.title,x.body])],
+activities:()=>[["name","date","venue","capacity","enrolled","waitlist","status"],data.activities.map(a=>[a.name,a.date,a.venue,a.capacity,(a.enrolled||[]).join("; "),(a.waitlist||[]).join("; "),a.status])],
+students:()=>[["name","class","busRoute","guardianNote","specialNote"],data.students.map(s=>[s.name,s.className,s.busRoute,s.guardianNote,s.specialNote])]
+};
+window.exportModuleCSV=mod=>{const[h,rows]=CSV_SPEC[mod]();download("schooladmin-"+mod+".csv",Core.toCSV(h,rows),"text/csv;charset=utf-8");};
+function aggregate(){const ft=Core.feeTotals(data.fees);const today=new Date().toISOString().slice(0,10);const ls=Core.lunchStats(data.lunch,today);
+return{students:data.students.length,notices:data.notices.length,noticesOpen:data.notices.filter(n=>n.status==="open").length,
+fees:{records:ft.count,dueHKD:ft.due,recordedPaidHKD:ft.paid,outstandingHKD:ft.outstanding,overdue:ft.overdue},
+busRoutes:data.bus.length,busRiders:data.students.filter(s=>s.busRoute).length,
+lunchToday:{portions:ls.total,byOption:ls.byOption,allergyPortions:ls.allergy},
+activities:data.activities.length,activitiesOpen:data.activities.filter(a=>a.status==="open").length};}
+function localAnalysis(){const a=aggregate();const lines=[];
+lines.push("");
+lines.push(`學生 ${a.students} 人；通告 ${a.notices} 則（進行中 ${a.noticesOpen}）；活動 ${a.activities} 個（報名中 ${a.activitiesOpen}）。`);
+lines.push(`收費紀錄 ${a.fees.records} 筆：應收 HK$${a.fees.dueHKD}，已紀錄 HK$${a.fees.recordedPaidHKD}，未收 HK$${a.fees.outstandingHKD}，逾期 ${a.fees.overdue} 筆。建議先跟進逾期紀錄，用家長範本複製提醒（唔自動發送）。`);
+lines.push(`校車 ${a.busRoutes} 條路線、${a.busRiders} 名學生；今日午膳 ${a.lunchToday.portions} 份，敏感／特別餐 ${a.lunchToday.allergyPortions} 份，請核對供應商份數。`);
+return lines.join("\n");}
+function viewReports(){const a=aggregate();
+return `<section class="card"><h2>${esc(t("reports"))}</h2><p class="sub">${esc(t("reportsHint"))}</p>
+<div class="grid">${Object.keys(CSV_SPEC).map(m=>`<button class="btn secondary" onclick="exportModuleCSV('${m}')">${esc(t(m))} CSV</button>`).join("")}
+<button class="btn" onclick="window.print()">${esc(t("print"))} / PDF</button></div>
+<h3>${esc(t("summary"))}</h3><pre style="white-space:pre-wrap;background:var(--muted);padding:18px;border-radius:14px">${esc(JSON.stringify(a,null,2))}</pre>
+<h3>${esc(t("localAnalysis"))}</h3><p><button class="btn" onclick="document.getElementById('aiOut').textContent=localAnalysisText()">${esc(t("localAnalysis"))}</button></p>
+<pre id="aiOut" style="white-space:pre-wrap;background:var(--muted);padding:18px;border-radius:14px" aria-live="polite"></pre></section>`;}
+window.localAnalysisText=()=>localAnalysis();
+function viewSettings(){const agentRows=agents.map((a,i)=>`<tr><td>${esc(a.name)}</td><td>${esc(a.provider)}</td><td>${esc(a.model||"")}</td><td>${a.key?"••••••":"—"}</td>
+<td><button class="btn danger small" onclick="removeAgent(${i})">${esc(t("delete"))}</button></td></tr>`).join("");
+return `<section class="card"><h2>${esc(t("settings"))}</h2>
+<div class="formgrid"><div><label>${esc(t("role"))}</label><select id="roleSel">${["admin","teacher","office","viewer"].map(r=>`<option value="${r}" ${settings.role===r?"selected":""}>${esc(t(r))}</option>`).join("")}</select></div>
+<div><label>${esc(t("pinSet"))}</label><input id="newPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off"></div></div>
+<p class="row"><button class="btn" onclick="saveRolePin()">${esc(t("save"))}</button><button class="btn secondary" onclick="clearPin()">${esc(t("pinClear"))}</button></p>
+<details><summary>${esc(t("role"))} — ${esc(t("summary"))}</summary><ul>
+<li><strong>${esc(t("admin"))}</strong>: ${esc(t("notices"))} / ${esc(t("fees"))} / ${esc(t("bus"))} / ${esc(t("lunch"))} / ${esc(t("templates"))} / ${esc(t("activities"))} / ${esc(t("students"))} / ${esc(t("settings"))}</li>
+<li><strong>${esc(t("teacher"))}</strong>: ${esc(t("notices"))} / ${esc(t("templates"))} / ${esc(t("activities"))} / ${esc(t("lunch"))}</li>
+<li><strong>${esc(t("office"))}</strong>: ${esc(t("fees"))} / ${esc(t("bus"))} / ${esc(t("lunch"))} / ${esc(t("students"))} / ${esc(t("notices"))} / ${esc(t("activities"))}</li>
+<li><strong>${esc(t("viewer"))}</strong>: read-only</li></ul></details></section>
+<section class="card"><h2>${esc(t("accessibility"))}</h2><div class="formgrid">
+<div><label>${esc(t("fontSize"))}</label><select id="fontSel">${[["normal",t("normal")],["large",t("large")],["xlarge",t("xlarge")]].map(([v,l])=>`<option value="${v}" ${settings.font===v?"selected":""}>${esc(l)}</option>`).join("")}</select></div>
+<div><label><input type="checkbox" id="contrastChk" style="width:auto;min-height:auto" ${settings.contrast?"checked":""}> ${esc(t("highContrast"))}</label>
+<label><input type="checkbox" id="motionChk" style="width:auto;min-height:auto" ${settings.reduceMotion?"checked":""}> ${esc(t("reduceMotion"))}</label></div></div>
+<p><button class="btn" onclick="saveA11y()">${esc(t("save"))}</button></p></section>
+<section class="card"><h2>${esc(t("aiTitle"))}</h2><p class="sub">${esc(t("aiHint"))}</p>
+${agents.length?table([t("agentName"),t("provider"),t("model"),"Key",""],[agentRows]):`<p class="sub">${esc(t("noAgent"))}</p>`}
+<div class="formgrid"><div><label>${esc(t("agentName"))}</label><input id="ag_name"></div>
+<div><label>${esc(t("provider"))}</label><select id="ag_provider" onchange="document.getElementById('ag_endpoint').value=PROVIDERS.find(p=>p.id===this.value).endpoint">${PROVIDERS.map(p=>`<option value="${p.id}">${esc(p.label)}</option>`).join("")}</select></div>
+<div><label>${esc(t("endpoint"))}</label><input id="ag_endpoint" value="${esc(PROVIDERS[0].endpoint)}"></div>
+<div><label>${esc(t("model"))}</label><input id="ag_model" placeholder="llama3.1 / qwen2.5"></div>
+<div><label>${esc(t("apiKey"))}</label><input id="ag_key" type="password" autocomplete="off"></div></div>
+<p class="row"><button class="btn" onclick="addAgent()">${esc(t("addAgent"))} (${agents.length}/5)</button>
+<button class="btn secondary" onclick="document.getElementById('aiOut2').textContent=localAnalysisText()">${esc(t("localAnalysis"))}</button>
+<button class="btn secondary" onclick="previewAggregate()">${esc(t("previewSend"))}</button></p>
+<div id="aiPreview"></div><pre id="aiOut2" style="white-space:pre-wrap;background:var(--muted);padding:18px;border-radius:14px" aria-live="polite"></pre></section>
+<section class="card"><h2>${esc(t("backup"))}</h2><p class="row">
+<button class="btn" onclick="exportBackup()">${esc(t("exportBackup"))}</button>
+<label class="btn secondary" style="display:inline-flex;align-items:center">${esc(t("importBackup"))}<input type="file" accept=".json,application/json" hidden onchange="importBackup(this)"></label>
+<button class="btn secondary" onclick="clearDemo()">${esc(t("clearDemo"))}</button>
+<button class="btn danger" onclick="resetAll()">${esc(t("resetAll"))}</button></p></section>
+<section class="card"><h2>${esc(t("about"))}</h2><p>${esc(t("version"))}: v${APP_VERSION}</p>
+<ol><li><strong>校務一站通 SchoolAdmin Hub</strong>（推薦：清楚講明一站式校務，香港家長老師一睇就明）</li>
+<li>校園管家 CampusSteward</li><li>學務小幫手 SchoolOps Helper</li></ol>
+<p class="sub">正式採用前請查商標／域名／社交帳號。圖示：校舍 + 勾號（icon.svg）。兒童敏感工具，永不賣廣告、零追蹤。定位：校務處行政後台（收費紀錄／校車／午膳／活動），唔重複通告小管家嘅通告派發，亦唔重複 SEN 學習 App 嘅教學功能。</p></section>`;}
+window.saveRolePin=async()=>{settings.role=$("#roleSel").value;const pin=$("#newPin").value.trim();
+if(pin){if(!/^\d{4,8}$/.test(pin)){toast(t("pinSet"));return;}settings.pinHash=await sha256(pin);toast(t("pinSaved"));}
+saveSettings();toast(t("saved"));render();};
+window.clearPin=()=>{settings.pinHash="";saveSettings();toast(t("saved"));render();};
+window.saveA11y=()=>{settings.font=$("#fontSel").value;settings.contrast=$("#contrastChk").checked;settings.reduceMotion=$("#motionChk").checked;saveSettings();render();};
+window.addAgent=()=>{if(agents.length>=5){toast(t("agentLimit"));return;}
+const name=$("#ag_name").value.trim()||$("#ag_provider").value;
+agents.push({name,provider:$("#ag_provider").value,endpoint:$("#ag_endpoint").value.trim(),model:$("#ag_model").value.trim(),key:$("#ag_key").value.trim()});
+saveAgents();toast(t("saved"));render();};
+window.removeAgent=i=>{agents.splice(i,1);saveAgents();render();};
+window.previewAggregate=()=>{const payload=JSON.stringify(aggregate(),null,2);
+$("#aiPreview").innerHTML=`<p class="sub">以下係將會傳送嘅匿名彙總（無學生姓名、無聯絡資料）。確認先好傳送；費用自付。</p>
+<pre style="white-space:pre-wrap;background:var(--muted);padding:18px;border-radius:14px">${esc(payload)}</pre>
+${agents.length?`<p class="row"><select id="ag_pick" style="max-width:300px">${agents.map((a,i)=>`<option value="${i}">${esc(a.name)} (${esc(a.provider)})</option>`).join("")}</select>
+<button class="btn warn" onclick="sendToAgent()">${esc(t("sendAI"))}</button></p>`:`<p class="sub">${esc(t("noAgent"))}</p>`}`;};
+window.sendToAgent=async()=>{const a=agents[+$("#ag_pick").value];if(!a||!a.endpoint){toast(t("noAgent"));return;}
+if(!confirm(t("sendAI")+"?"))return;const out=$("#aiOut2");out.textContent="…";
+try{const res=await fetch(a.endpoint,{method:"POST",headers:Object.assign({"Content-Type":"application/json"},a.key?{"Authorization":"Bearer "+a.key}:{}),
+body:JSON.stringify({model:a.model||"llama3.1",messages:[{role:"user",content:"You are a school office assistant. Based only on this anonymised aggregate (no personal data), suggest 3 practical next steps in Traditional Chinese:\n"+JSON.stringify(aggregate())}]})});
+const j=await res.json();out.textContent=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||JSON.stringify(j).slice(0,2000);}
+catch(e){out.textContent="連線失敗（本地 Agent 未啟動／CORS／網絡）。本機分析照常可用：\n"+localAnalysis();}};
+window.exportBackup=()=>{download("schooladmin-backup.json",JSON.stringify(Core.stripSecrets({app:"SchoolAdminHub",version:APP_VERSION,exportedAt:new Date().toISOString(),data}),null,2),"application/json");};
+window.importBackup=input=>{const f=input.files[0];if(!f)return;const r=new FileReader();
+r.onload=()=>{try{const j=JSON.parse(r.result);const d=j.data||j;
+for(const k of["students","notices","fees","bus","lunch","activities","templates"])if(!Array.isArray(d[k]))throw new Error(k);
+data=d;save();toast(t("imported"));render();}catch(e){toast(t("importFail"));}};r.readAsText(f);};
+window.clearDemo=()=>{for(const k of Object.keys(data))data[k]=data[k].filter(x=>!/示範|demo/i.test(JSON.stringify(x)));
+data.templates=data.templates.length?data.templates:JSON.parse(JSON.stringify(TEMPLATES));save();toast(t("deleted"));render();};
+window.resetAll=()=>{if(!confirm(t("confirmReset")))return;localStorage.removeItem(LS_DATA);localStorage.removeItem(LS_AGENTS);
+data={students:[],notices:[],fees:[],bus:[],lunch:[],activities:[],templates:JSON.parse(JSON.stringify(TEMPLATES))};agents=[];save();saveAgents();render();};
+function render(){applySettings();const v={dashboard:viewDashboard,notices:viewNotices,fees:viewFees,bus:viewBus,lunch:viewLunch,templates:viewTemplates,activities:viewActivities,students:viewStudents,reports:viewReports,settings:viewSettings};
+$("#view").innerHTML=(v[tab]||viewDashboard)();}
+$("#langSel").onchange=e=>{settings.lang=e.target.value;saveSettings();render();};
+$("#modeBtn").onclick=()=>{settings.mode=settings.mode==="general"?"advanced":"general";if(settings.mode==="general"&&tab==="students")tab="dashboard";saveSettings();render();};
+$("#readBtn").onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance($("#view").innerText.slice(0,1200));
+u.lang=settings.lang==="en"?"en-US":settings.lang==="zh-Hans"?"zh-CN":"zh-HK";speechSynthesis.speak(u);}catch(e){}};
+function lockUI(){$("#lock").hidden=false;$("#pinInput").value="";$("#pinInput").focus();}
+$("#lockBtn").onclick=()=>{if(settings.pinHash)lockUI();else{tab="settings";render();toast(t("pinSet"));}};
+$("#unlockBtn").onclick=async()=>{if(await sha256($("#pinInput").value.trim())===settings.pinHash){$("#lock").hidden=true;$("#lockMsg").textContent="";}else $("#lockMsg").textContent=t("wrongPin");};
+$("#pinInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("#unlockBtn").click();});
+async function checkUpdate(){try{const r=await fetch("version.json",{cache:"no-store"});if(!r.ok)return;const j=await r.json();
+if(j.version&&Core.versionCompare(j.version,APP_VERSION)>0&&settings.dismissedUpdate!==j.version){
+const bar=$("#updateBar");bar.hidden=false;
+bar.innerHTML=`🔔 ${esc(t("updateAvailable"))} (v${esc(j.version)}) <button class="btn secondary small" onclick="dismissUpdate('${esc(j.version)}')">${esc(t("dismiss"))}</button>`;}}catch(e){}}
+window.dismissUpdate=v=>{settings.dismissedUpdate=v;saveSettings();$("#updateBar").hidden=true;};
+save();render();if(settings.pinHash)lockUI();checkUpdate();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
